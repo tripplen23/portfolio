@@ -20,6 +20,7 @@ import bioGenerator from "@/images/projects/bio_generator.png";
 import thriveConnect from "@/images/projects/thriveConnect.png";
 import aidaProject from "@/images/projects/aida_01_chat_build.png";
 import trammeoblog from "@/images/projects/trammeoblog.webp";
+import huggerhustle from "@/images/projects/huggerhustle.png";
 
 // Trammeo Blog
 const linkProject0 = "https://trammeo-blog.vercel.app/en";
@@ -68,7 +69,9 @@ const githubProject10 =
 
 // Aida AI Website Builder @ group.one / one.com
 const linkProject11 = "https://www.one.com/en-gb/websitebuilder/";
-const githubProject11 = "https://www.one.com/en-gb/websitebuilder/";
+
+// HuggerHustle @ Opscom.io
+const linkProject12 = "https://huggerhustle.com/";
 
 const FramerImage = motion(Image);
 
@@ -78,7 +81,7 @@ interface FeaturedProjectProps {
   summary: string;
   img: StaticImageData | string;
   link: string;
-  github: string;
+  github?: string;
 }
 
 const FeaturedProject = ({
@@ -125,13 +128,15 @@ const FeaturedProject = ({
           {summary}
         </p>
         <div className="mt-2 flex items-center ">
-          <Link href={github} target="_blank" className="w-10">
-            <GithubIcon />
-          </Link>
+          {github && (
+            <Link href={github} target="_blank" className="w-10 mr-4">
+              <GithubIcon />
+            </Link>
+          )}
           <Link
             href={link}
             target="_blank"
-            className="ml-4 rounded-lg bg-dark text-light p-2 px-6 text-lg font-semibold dark:bg-light dark:text-dark sm:px-4 sm:text-base"
+            className="rounded-lg bg-dark text-light p-2 px-6 text-lg font-semibold dark:bg-light dark:text-dark sm:px-4 sm:text-base"
           >
             Visit Project
           </Link>
@@ -215,12 +220,20 @@ const ProjectsPage = () => {
           <div className="grid grid-cols-12 gap-24 gap-y-32 xl:gap-x-16 lg:gap-x-8 md:gap-y-24 sm:gap-x-0">
             <div className="col-span-12">
               <FeaturedProject
+                type="AI Product · Opscom.io"
+                title="HuggerHustle — Warm Introductions to Your Next Customers."
+                summary="HuggerHustle is an AI-native GTM and matchmaking platform that helps business owners identify relevant customers and partners, manage warm outreach, and book meetings automatically. I developed the core agent orchestration and business-matching logic, built and maintained the React and NestJS CRM dashboard connecting user workflows with AI agents, and deployed production services on Google Cloud and GKE."
+                img={huggerhustle}
+                link={linkProject12}
+              />
+            </div>
+            <div className="col-span-12">
+              <FeaturedProject
                 type="AI Product · group.one"
                 title="Aida AI Website Builder — One Chat. Real Customers. Real Business."
                 summary="Aida is an AI-native business platform built specifically for European small businesses and start-ups — one of the first AI-native platforms of its kind. I contributed as an AI Backend Developer, building the AI agent orchestration that powers the chat-to-website experience: from prompt parsing and agent routing to content generation and multi-step task automation. The platform integrates an online shop, booking system, blog, professional email, and European hosting — all managed through a conversational AI interface."
                 img={aidaProject}
                 link={linkProject11}
-                github={githubProject11}
               />
             </div>
             <div className="col-span-12">
