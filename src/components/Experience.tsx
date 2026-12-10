@@ -118,6 +118,14 @@ const Experience: React.FC = () => {
             address="Helsinki, Finland"
             work="AI Backend Developer at Zoner Oy working on AI-driven solutions. Also contributed to building AIDA — an AI Agent platform at group.one that enables SMBs to create websites and ecommerce solutions using AI automation."
           />
+          <Details
+            position="AI Software Engineer"
+            company="Opscom.io"
+            time="July 2026 - Present"
+            companyLink="https://opscom.io"
+            address="Helsinki, Finland"
+            work="Built core agent orchestration, business-matching workflows, and the React/NestJS CRM dashboard for HuggerHustle, alongside Slack-based meeting-to-Linear coordination agents. Deployed and maintained production services on Google Cloud and GKE, and contributed to E2E testing, CI/CD pipelines, and automated PR review agents."
+          />
         </ul>
       </div>
     </div>
