@@ -55,9 +55,29 @@ jobs:
           REPO: ${{ github.repository }}
           ACTOR: ${{ github.event.comment.user.login }}
           PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
         run: |
           set -euo pipefail
-          perm=$(gh api "repos/$REPO/collaborators/$ACTOR/permission" --jq '.permission' 2>/dev/null || echo "none")
+          unquoted=$(printf '%s\n' "$COMMENT_BODY" | grep -vE '^[[:space:]]*>' || true)
+          if ! printf '%s\n' "$unquoted" | grep -qE '(^|[[:space:]])(@huggy|/huggy)([[:space:]]|$)|^[[:space:]]*/(fix|review|describe|improve|ask)([[:space:]]|$)'; then
+            echo "Skipping command: trigger only appeared in quoted lines or without word boundary."
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          status=$(curl -sS -o "$RUNNER_TEMP/perm.json" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/collaborators/$ACTOR/permission")
+          if [ "$status" = "404" ]; then
+            echo "Skipping command: $ACTOR is not a collaborator."
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          elif [ "$status" != "200" ]; then
+            echo "GitHub permission check failed with HTTP $status" >&2
+            cat "$RUNNER_TEMP/perm.json" >&2 || true
+            exit 1
+          fi
+          perm=$(jq -r '.permission // "none"' "$RUNNER_TEMP/perm.json")
           if [ "$perm" != "admin" ] && [ "$perm" != "write" ]; then
             echo "Skipping command: $ACTOR has permission '$perm' (requires admin or write)."
             echo "allowed=false" >> "$GITHUB_OUTPUT"
