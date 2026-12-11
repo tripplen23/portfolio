@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           unquoted=$(printf '%s\n' "$COMMENT_BODY" | grep -vE '^[[:space:]]*>' || true)
-          if ! printf '%s\n' "$unquoted" | grep -qE '(^|[[:space:]])(@huggy|/huggy)([[:space:]]|$)|^[[:space:]]*/(fix|review|describe|improve|ask)([[:space:]]|$)'; then
+          if ! printf '%s\n' "$unquoted" | grep -qiE '(^|[^[:alnum:]_/-])(@huggy|/huggy)([^[:alnum:]_-]|$)|^[[:space:]]*/(fix|review|describe|improve|ask)([^[:alnum:]_-]|$)'; then
             echo "Skipping command: trigger only appeared in quoted lines or without word boundary."
             echo "allowed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -78,8 +78,8 @@ jobs:
             exit 1
           fi
           perm=$(jq -r '.permission // "none"' "$RUNNER_TEMP/perm.json")
-          if [ "$perm" != "admin" ] && [ "$perm" != "write" ]; then
-            echo "Skipping command: $ACTOR has permission '$perm' (requires admin or write)."
+          if [ "$perm" != "admin" ] && [ "$perm" != "maintain" ] && [ "$perm" != "write" ]; then
+            echo "Skipping command: $ACTOR has permission '$perm' (requires admin, maintain, or write)."
             echo "allowed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -101,4 +101,4 @@ jobs:
           api_key: ${{ secrets.OPENCODE_GO_KEY }}
           setup_cmd: "corepack enable pnpm && pnpm install --frozen-lockfile"
           verify_cmd: "pnpm lint && pnpm build"
-          guarded_paths: ".github package.json pnpm-lock.yaml next.config.js .npmrc .eslintrc.json"
+          guarded_paths: ".github package.json pnpm-lock.yaml next.config.js postcss.config.js tailwind.config.js tsconfig.json jsconfig.json playwright.config.ts .npmrc .eslintrc.json"
